@@ -127,3 +127,12 @@ def test_textos_falam_no_responsavel_nunca_no_claude():
     assert "Claude" not in texto and "responsável" in texto
     painel = (Path(erros.__file__).parent / "estatico" / "erros-painel.js").read_text(encoding="utf-8")
     assert "Claude" not in painel and "dona" not in painel
+
+
+def test_alarme_falso_do_iphone_nao_vira_erro():
+    """🐞 Pirata, 15/12/2026: no iPhone (Safari) chegaram "Load failed" (a internet caiu no meio de um carregamento; o
+    Chrome chama de "Failed to fetch", que já era ignorado) e "Script error." sem arquivo nem linha (o navegador esconde
+    tudo: não dá para saber nem corrigir). Os dois não são erro do código e não vão mais para o painel."""
+    js = blocos.arquivo("erros.js")
+    assert "Load failed" in js  # Safari: rede caiu
+    assert "/^Script error\\.?$/i.test(ev.message) && !ev.filename" in js

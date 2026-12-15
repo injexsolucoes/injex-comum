@@ -24,11 +24,14 @@
 
   window.addEventListener("error", (ev) => {
     if (!ev.message) return;  // imagem/arquivo que não carregou: não é erro do código
+    // "Script error." sem arquivo: o navegador escondeu tudo (script de fora ou extensão); não dá para saber nem corrigir
+    if (/^Script error\.?$/i.test(ev.message) && !ev.filename) return;
+    if (/Load failed|Failed to fetch|NetworkError/i.test(ev.message)) return;  // a internet caiu (Safari: "Load failed")
     mandar(ev.message, ev.filename, ev.lineno, ev.colno, ev.error && ev.error.stack);
   });
   window.addEventListener("unhandledrejection", (ev) => {
     const r = ev.reason;
-    if (!r || r.status || (r.message && /fetch|network|Failed to fetch|carregar/i.test(r.message))) return;
+    if (!r || r.status || (r.message && /fetch|network|Failed to fetch|Load failed|carregar/i.test(r.message))) return;
     const linha = (r.stack || "").split("\n").find((l) => /\/(static|comum)\//.test(l) || l.includes(location.pathname)) || "";
     const m = linha.match(/(https?:\/\/[^\s)]+):(\d+):(\d+)/);
     mandar(r.message || String(r), m ? m[1] : "", m ? +m[2] : 0, m ? +m[3] : 0, r.stack);
